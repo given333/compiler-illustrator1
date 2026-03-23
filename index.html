@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>GrammarForge | Compiler Illustrator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b1120 0%, #111827 100%);
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            padding: 2rem;
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+
+        /* Container utama */
+        .forge-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header dengan efek neon */
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a78bfa, #3b82f6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+            text-shadow: 0 2px 10px rgba(59,130,246,0.3);
+        }
+        .header p {
+            color: #94a3b8;
+            margin-top: 0.5rem;
+            font-size: 1rem;
+        }
+        .badge {
+            display: inline-block;
+            background: rgba(59,130,246,0.2);
+            backdrop-filter: blur(4px);
+            border-radius: 40px;
+            padding: 0.25rem 1rem;
+            font-size: 0.8rem;
+            border: 1px solid rgba(59,130,246,0.5);
+            margin-top: 0.75rem;
+        }
+
+        /* Layout dua kolom */
+        .forge-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+        }
+
+        /* Panel kiri & kanan */
+        .panel {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(59,130,246,0.2);
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.4);
+            transition: transform 0.2s ease;
+        }
+        .panel:hover {
+            border-color: rgba(59,130,246,0.5);
+        }
+        .panel h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.2rem;
+            border-left: 4px solid #3b82f6;
+            padding-left: 0.75rem;
+        }
+        textarea, input {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 1rem;
+            padding: 0.9rem;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            resize: vertical;
+            transition: 0.2s;
+        }
+        textarea:focus, input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+        button {
+            background: #3b82f6;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+            margin-right: 0.8rem;
+        }
+        button:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59,130,246,0.3);
+        }
+        .btn-secondary {
+            background: #334155;
+        }
+        .btn-secondary:hover {
+            background: #475569;
+        }
+        .result-area {
+            background: #0a0f1c;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            border: 1px solid #1e293b;
+        }
+        .status {
+            font-weight: 600;
+            padding: 0.6rem;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+        }
+        .status.valid {
+            background: rgba(34,197,94,0.2);
+            color: #4ade80;
+            border-left: 4px solid #22c55e;
+        }
+        .status.invalid {
+            background: rgba(239,68,68,0.2);
+            color: #f87171;
+            border-left: 4px solid #ef4444;
+        }
+        .tree {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            background: #020617;
+            padding: 1rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            white-space: pre;
+            line-height: 1.4;
+        }
+        .python-code {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            background: #020617;
+            padding: 1rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            white-space: pre;
+            max-height: 300px;
+        }
+        .copy-btn {
+            background: #2dd4bf;
+            color: #0f172a;
+            margin-top: 0.5rem;
+        }
+        footer {
+            text-align: center;
+            margin-top: 2.5rem;
+            font-size: 0.75rem;
+            color: #5b6e8c;
+        }
+        @media (max-width: 800px) {
+            body { padding: 1rem; }
+            .forge-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="forge-container">
+    <div class="header">
+        <h1>⚙️ GrammarForge</h1>
+        <p>Compiler Illustrator — Visual CFG Parser & Python Compiler Generator</p>
+        <div class="badge">✨ Earley parser • Pure logic • No AI ✨</div>
+    </div>
+
+    <div class="forge-grid">
+        <!-- KIRI: Grammar & Input -->
+        <div class="panel">
+            <h2>📜 1. BNF / CFG</h2>
+            <textarea id="grammarInput" rows="8" placeholder="Tulis aturan produksi (BNF). Contoh:&#10;Kalimat -> Subjek Predikat&#10;Subjek -> Saya | Kamu&#10;Predikat -> Makan NamaMakanan&#10;NamaMakanan -> nasi | roti"></textarea>
+            <div>
+                <button id="loadCustomExampleBtn">🌟 Muat Contoh Unik</button>
+                <button id="resetGrammarBtn" class="btn-secondary">⟳ Reset</button>
+            </div>
+
+            <h2 style="margin-top: 1.5rem;">⌨️ 2. Input (token sequence)</h2>
+            <textarea id="inputTokens" rows="3" placeholder="Contoh: Saya Makan nasi"></textarea>
+            <div>
+                <button id="parseActionBtn">🔍 Parse & Tampilkan Tree</button>
+                <button id="genPythonBtn" class="btn-secondary">🐍 Generate Python Compiler</button>
+            </div>
+        </div>
+
+        <!-- KANAN: Hasil parsing & Python code -->
+        <div class="panel">
+            <h2>🌳 3. Hasil Parsing</h2>
+            <div id="statusArea" class="result-area">
+                <div class="status" id="validationStatus">— Belum ada parsing —</div>
+                <div><strong>Parse Tree</strong></div>
+                <div id="parseTreeDisplay" class="tree">Klik tombol Parse untuk melihat pohon sintaksis.</div>
+            </div>
+
+            <h2 style="margin-top: 1.2rem;">🐍 4. Python Compiler (Generated)</h2>
+            <div class="result-area">
+                <div id="pythonOutput" class="python-code">Klik "Generate Python Compiler" untuk membuat parser dalam Python.</div>
+                <button id="copyPythonBtn" class="copy-btn">📋 Salin Kode Python</button>
+            </div>
+        </div>
+    </div>
+    <footer>
+        GrammarForge • Implementasi Earley Parser manual • Parse tree & code generator • Tugas Automata / Compiler Design
+    </footer>
+</div>
+
+<script>
+    // ---------- UTILITY: Parse grammar ke rules (eksplisit) ----------
+    function parseGrammarToRules(grammarText) {
+        const lines = grammarText.split(/\r?\n/);
+        const rules = [];
+        for (let line of lines) {
+            line = line.trim();
+            if (line === '' || line.startsWith('#')) continue;
+            const arrow = line.indexOf('->');
+            if (arrow === -1) continue;
+            let lhs = line.substring(0, arrow).trim();
+            let rhsPart = line.substring(arrow + 2).trim();
+            // split alternatif '|'
+            const alts = rhsPart.split('|').map(s => s.trim());
+            for (let alt of alts) {
+                if (alt === '') continue;
+                const rhsSymbols = alt.split(/\s+/).filter(s => s !== '');
+                rules.push({ lhs, rhs: rhsSymbols });
+            }
+        }
+        if (rules.length === 0) throw new Error('Grammar tidak valid: tidak ada aturan produksi.');
+        const nonterminals = new Set(rules.map(r => r.lhs));
+        const terminals = new Set();
+        for (let rule of rules) {
+            for (let sym of rule.rhs) {
+                if (!nonterminals.has(sym)) terminals.add(sym);
+            }
+        }
+        return { rules, nonterminals, terminals, startSymbol: rules[0].lhs };
+    }
+
+    // ---------- EARLEY PARSER (pure logic, rebuild tree) ----------
+    function earleyParse(rules, startSymbol, tokens) {
+        const n = tokens.length;
+        const chart = Array.from({ length: n + 1 }, () => []);
+
+        // State: { rule, dot, start, children }
+        const startRule = { lhs: 'γ', rhs: [startSymbol] };
+        chart[0].push({ rule: startRule, dot: 0, start: 0, children: [] });
+
+        function stateEqual(a, b) {
+            return a.rule.lhs === b.rule.lhs &&
+                   a.rule.rhs.join(' ') === b.rule.rhs.join(' ') &&
+                   a.dot === b.dot && a.start === b.start;
+        }
+
+        function addState(state, idx) {
+            for (let s of chart[idx]) if (stateEqual(s, state)) return false;
+            chart[idx].push(state);
+            return true;
+        }
+
+        for (let i = 0; i <= n; i++) {
+            let changed;
+            do {
+                changed = false;
+                const currentStates = [...chart[i]];
+                for (let st of currentStates) {
+                    // --- PREDICTOR ---
+                    if (st.dot < st.rule.rhs.length) {
+                        const nextSym = st.rule.rhs[st.dot];
+                        const nextRules = rules.filter(r => r.lhs === nextSym);
+                        for (let r of nextRules) {
+                            const newState = { rule: r, dot: 0, start: i, children: [] };
+                            if (addState(newState, i)) changed = true;
+                        }
+                    }
+                    // --- SCANNER ---
+                    if (st.dot < st.rule.rhs.length && i < n) {
+                        const nextSym = st.rule.rhs[st.dot];
+                        const isTerminal = !rules.some(r => r.lhs === nextSym);
+                        if (isTerminal && tokens[i] === nextSym) {
+                            const leafChild = { symbol: nextSym, isLeaf: true, token: tokens[i] };
+                            const newChildren = [...st.children, leafChild];
+                            const newState = { rule: st.rule, dot: st.dot + 1, start: st.start, children: newChildren };
+                            if (addState(newState, i + 1)) changed = true;
+                        }
+                    }
+                    // --- COMPLETER ---
+                    if (st.dot === st.rule.rhs.length) {
+                        for (let parent of chart[st.start]) {
+                            if (parent.dot < parent.rule.rhs.length && parent.rule.rhs[parent.dot] === st.rule.lhs) {
+                                const nodeChild = { rule: st.rule, children: st.children };
+                                const newChildren = [...parent.children, nodeChild];
+                                const newState = { rule: parent.rule, dot: parent.dot + 1, start: parent.start, children: newChildren };
+                                if (addState(newState, i)) changed = true;
+                            }
+                        }
+                    }
+                }
+            } while (changed);
+        }
+
+        const finalStates = chart[n].filter(s => s.rule.lhs === 'γ' && s.dot === s.rule.rhs.length);
+        if (finalStates.length === 0) return null;
+        const finalState = finalStates[0];
+
+        // Build readable tree string
+        function buildTreeString(node, depth = 0) {
+            const indent = '  '.repeat(depth);
+            if (node.isLeaf) {
+                return indent + `└─ ${node.symbol}\n`;
+            } else {
+                let result = indent + `├─ ${node.rule.lhs} → ${node.rule.rhs.join(' ')}\n`;
+                for (let i = 0; i < node.children.length; i++) {
+                    const child = node.children[i];
+                    const isLast = (i === node.children.length - 1);
+                    const childIndent = indent + (isLast ? '   ' : '│  ');
+                    const childLines = buildTreeString(child, 0).split('\n').filter(l => l.trim() !== '');
+                    for (let line of childLines) {
+                        result += childIndent + line + '\n';
+                    }
+                }
+                return result;
+            }
+        }
+        const rootTree = { rule: { lhs: 'γ', rhs: [startSymbol] }, children: finalState.children };
+        let fullTree = `γ → ${startSymbol}\n`;
+        for (let child of rootTree.children) {
+            fullTree += buildTreeString(child, 0);
+        }
+        return fullTree.trim();
+    }
+
+    // ---------- GENERATE PYTHON RECURSIVE DESCENT (tanpa rekursi kiri langsung) ----------
+    function generatePython(rules, startSymbol) {
+        const prodMap = new Map();
+        for (let rule of rules) {
+            if (!prodMap.has(rule.lhs)) prodMap.set(rule.lhs, []);
+            prodMap.get(rule.lhs).push(rule.rhs);
+        }
+        let code = `# ===============================================\n`;
+        code += `# Python Compiler - Recursive Descent Parser\n`;
+        code += `# Generated by GrammarForge | BNF to Python\n`;
+        code += `# ===============================================\n\n`;
+        code += `class CompilerParser:\n`;
+        code += `    def __init__(self, tokens):\n`;
+        code += `        self.tokens = tokens\n`;
+        code += `        self.pos = 0\n\n`;
+        code += `    def peek(self):\n`;
+        code += `        return self.tokens[self.pos] if self.pos < len(self.tokens) else None\n\n`;
+        code += `    def consume(self, expected=None):\n`;
+        code += `        if expected is not None and self.peek() != expected:\n`;
+        code += `            raise SyntaxError(f"Expected '{expected}', got '{self.peek()}'")\n`;
+        code += `        tok = self.peek()\n`;
+        code += `        self.pos += 1\n`;
+        code += `        return tok\n\n`;
+        code += `    def parse(self):\n`;
+        code += `        result = self.${startSymbol}()\n`;
+        code += `        if self.pos != len(self.tokens):\n`;
+        code += `            raise SyntaxError("Unexpected extra tokens")\n`;
+        code += `        return result\n\n`;
+
+        for (let [nt, alts] of prodMap.entries()) {
+            code += `    def ${nt}(self):\n`;
+            code += `        pos_save = self.pos\n`;
+            for (let alt of alts) {
+                code += `        # alternative: ${alt.join(' ')}\n`;
+                code += `        try:\n`;
+                const calls = [];
+                for (let sym of alt) {
+                    if (prodMap.has(sym)) calls.push(`self.${sym}()`);
+                    else calls.push(`self.consume('${sym}')`);
+                }
+                code += `            ${calls.join('; ')}\n`;
+                code += `            return True\n`;
+                code += `        except SyntaxError:\n`;
+                code += `            self.pos = pos_save\n`;
+            }
+            code += `        raise SyntaxError(f"Invalid ${nt}")\n\n`;
+        }
+
+        code += `\nif __name__ == "__main__":\n`;
+        code += `    test = input("🔤 Masukkan token (pisah spasi): ").split()\n`;
+        code += `    parser = CompilerParser(test)\n`;
+        code += `    try:\n`;
+        code += `        parser.parse()\n`;
+        code += `        print("✅ VALID: Kalimat diterima grammar.")\n`;
+        code += `    except SyntaxError as e:\n`;
+        code += `        print(f"❌ INVALID: {e}")\n`;
+        return code;
+    }
+
+    // ---------- DOM Elements ----------
+    const grammarTextarea = document.getElementById('grammarInput');
+    const inputTextarea = document.getElementById('inputTokens');
+    const parseBtn = document.getElementById('parseActionBtn');
+    const genPythonBtn = document.getElementById('genPythonBtn');
+    const loadExampleBtn = document.getElementById('loadCustomExampleBtn');
+    const resetBtn = document.getElementById('resetGrammarBtn');
+    const copyPythonBtn = document.getElementById('copyPythonBtn');
+    const validationDiv = document.getElementById('validationStatus');
+    const parseTreeDiv = document.getElementById('parseTreeDisplay');
+    const pythonOutputDiv = document.getElementById('pythonOutput');
+
+    // Contoh grammar unik (Bahasa Perintah Sederhana) tanpa + - * / ()
+    const UNIQUE_GRAMMAR = `Perintah -> Aksi Opsi
+Aksi -> buka | tutup | jalankan
+Opsi -> pintu | jendela | program | file
+Keterangan -> dengan cepat | tanpa suara | now`;
+
+    const UNIQUE_INPUT = "buka pintu";
+
+    loadExampleBtn.addEventListener('click', () => {
+        grammarTextarea.value = UNIQUE_GRAMMAR;
+        inputTextarea.value = UNIQUE_INPUT;
+        validationDiv.innerHTML = '— Grammar baru dimuat —';
+        parseTreeDiv.innerHTML = 'Silakan tekan Parse.';
+        pythonOutputDiv.innerHTML = 'Klik "Generate Python Compiler" untuk melihat kode.';
+    });
+
+    resetBtn.addEventListener('click', () => {
+        grammarTextarea.value = '';
+        inputTextarea.value = '';
+        validationDiv.innerHTML = '— Kosong —';
+        parseTreeDiv.innerHTML = 'Belum ada data.';
+        pythonOutputDiv.innerHTML = 'Klik "Generate Python Compiler" untuk membuat parser.';
+    });
+
+    parseBtn.addEventListener('click', () => {
+        try {
+            const grammar = grammarTextarea.value.trim();
+            const input = inputTextarea.value.trim();
+            if (!grammar) throw new Error('Grammar tidak boleh kosong.');
+            if (!input) throw new Error('Input tidak boleh kosong.');
+            const tokens = input.split(/\s+/);
+            const { rules, startSymbol } = parseGrammarToRules(grammar);
+            const tree = earleyParse(rules, startSymbol, tokens);
+            if (tree) {
+                validationDiv.innerHTML = `<div class="status valid">✅ VALID: String sesuai dengan grammar yang didefinisikan.</div>`;
+                parseTreeDiv.innerHTML = `<pre>${tree}</pre>`;
+            } else {
+                validationDiv.innerHTML = `<div class="status invalid">❌ INVALID: String tidak dapat diturunkan dari grammar.</div>`;
+                parseTreeDiv.innerHTML = `<i>Tidak ada parse tree (string invalid).</i>`;
+            }
+        } catch (err) {
+            validationDiv.innerHTML = `<div class="status invalid">⚠️ Error: ${err.message}</div>`;
+            parseTreeDiv.innerHTML = `Periksa kembali grammar dan input.`;
+        }
+    });
+
+    genPythonBtn.addEventListener('click', () => {
+        try {
+            const grammar = grammarTextarea.value.trim();
+            if (!grammar) throw new Error('Grammar kosong, tidak bisa generate kode.');
+            const { rules, startSymbol } = parseGrammarToRules(grammar);
+            const pythonCode = generatePython(rules, startSymbol);
+            pythonOutputDiv.innerHTML = `<pre>${escapeHtml(pythonCode)}</pre>`;
+        } catch (err) {
+            pythonOutputDiv.innerHTML = `<span style="color:#f87171;">❌ Gagal generate: ${err.message}</span>`;
+        }
+    });
+
+    copyPythonBtn.addEventListener('click', () => {
+        const codeContent = pythonOutputDiv.innerText;
+        navigator.clipboard.writeText(codeContent).then(() => {
+            alert('Kode Python berhasil disalin ke clipboard!');
+        }).catch(() => alert('Gagal menyalin, silakan salin manual.'));
+    });
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Inisialisasi contoh unik saat load
+    window.addEventListener('load', () => {
+        grammarTextarea.value = UNIQUE_GRAMMAR;
+        inputTextarea.value = UNIQUE_INPUT;
+        validationDiv.innerHTML = '— Siap —';
+        parseTreeDiv.innerHTML = 'Tekan Parse untuk melihat pohon.';
+    });
+</script>
+</body>
+</html>
